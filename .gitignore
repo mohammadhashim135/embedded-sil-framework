@@ -1,16 +1,47 @@
+# Python environments and bytecode
 .venv/
+venv/
+env/
 __pycache__/
 *.py[cod]
+*$py.class
+
+# Test and tooling caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Build outputs and compiled artifacts
 build/
+dist/
 *.o
 *.a
-*.out
+*.so
+*.dylib
+*.dll
+*.exe
 diesel_ecu
 test_c_units
-logs/*.log
-reports/*.html
-reports/*.json
-!reports/.gitkeep
+
+# Runtime logs and generated reports (keep directory placeholders)
+logs/*
 !logs/.gitkeep
-.pytest_cache/
+reports/*
+!reports/.gitkeep
+
+# Streamlit local configuration may contain secrets; keep the shared theme config
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# Local environment and editor/OS files
+.env
+.env.*
+!.env.example
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/

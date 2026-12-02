@@ -113,3 +113,60 @@ def test_explicit_clear_faults_command():
     assert "FLT_001" in res.ecu_outputs[2].active_fault_ids
     assert "FLT_001" not in res.ecu_outputs[3].active_fault_ids
     assert res.ecu_outputs[3].health == "HEALTHY"
+
+
+@pytest.mark.sil
+@pytest.mark.negative
+def test_sensor_drift_triggers_threshold_fault():
+    from simulator.engine_model import DieselEngineModel, EngineState
+    from simulator.sensor_simulator import SensorFaultMode, SensorFaultRule, SensorSimulator
+
+    engine = DieselEngineModel()
+    engine.set_operating_command(EngineState.NORMAL_LOAD, target_load_pct=55.0)
+    snaps = [engine.step(dt_s=0.5) for _ in range(30)]
+
+    sim = SensorSimulator(
+        rules=[
+            SensorFaultRule(
+                channel="coolant_temp",
+                mode=SensorFaultMode.DRIFT,
+                start_tick=10,
+                end_tick=25,
+                params={"rate_per_tick": 3.5},
+            )
+        ],
+        seed=42,
+        enable_baseline_noise=True,
+    )
+    frames = sim.simulate_stream(snaps, dt_s=0.5)
+    res = SILRunner().run_frames(frames, scenario_name="sensor_drift_sil", write_log=False)
+    assert "FLT_001" in res.all_faults_seen()
+
+
+@pytest.mark.sil
+@pytest.mark.negative
+def test_intermittent_sensor_dropout_detected():
+    from simulator.engine_model import DieselEngineModel, EngineState
+    from simulator.sensor_simulator import SensorFaultMode, SensorFaultRule, SensorSimulator
+
+    engine = DieselEngineModel()
+    engine.set_operating_command(EngineState.NORMAL_LOAD, target_load_pct=55.0)
+    snaps = [engine.step(dt_s=0.5) for _ in range(25)]
+
+    sim = SensorSimulator(
+        rules=[
+            SensorFaultRule(
+                channel="oil_pressure",
+                mode=SensorFaultMode.INTERMITTENT,
+                start_tick=8,
+                end_tick=20,
+                params={"period_ticks": 4, "fail_ticks": 2, "failure_type": "MISSING"},
+            )
+        ],
+        seed=42,
+        enable_baseline_noise=True,
+    )
+    frames = sim.simulate_stream(snaps, dt_s=0.5)
+    res = SILRunner().run_frames(frames, scenario_name="sensor_intermittent_sil", write_log=False)
+    assert "FLT_005" in res.all_faults_seen()
+    assert "FLT_005" in res.faults_recovered()

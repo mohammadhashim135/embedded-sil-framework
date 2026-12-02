@@ -1,111 +1,147 @@
-# Diesel Engine Monitoring & Embedded Software SIL Testing Framework
+<div align="center">
 
-A local, hardware-free **Software-in-the-Loop (SIL)** verification framework for embedded diesel power-generation monitoring software. A physics-inspired Python engine simulator and configurable fault-injecting sensor simulator stream live NDJSON telemetry over OS pipes (`stdin`/`stdout`) into a **real compiled C11 embedded ECU application (`diesel_ecu`)**, validated automatically with `pytest`, `pytest-html`, C/C++ unit tests, GitHub Actions CI, and an interactive **Streamlit dashboard**.
+# 🚘 Diesel Engine SIL Framework
 
----
+### A virtual powertrain. A real C ECU. No hardware required.
 
-## Key Features
+Simulate a diesel generator, inject sensor faults, and verify embedded monitoring logic in a compiled C11 ECU through a Python-driven Software-in-the-Loop (SIL) pipeline.
 
-- **Diesel Generator Plant Model (`simulator/engine_model.py`)**: Simulates `RPM`, `coolant_temp_c`, `oil_pressure_kpa`, `battery_voltage_v`, and `load_pct` across `OFF`, `STARTING`, `IDLE`, `NORMAL_LOAD`, `HIGH_LOAD`, and `SHUTDOWN` with smooth slew-rate limits, thermal inertia, hydraulic oil lag, governor droop, and cranking voltage sag.
-- **Configurable Sensor Simulator (`simulator/sensor_simulator.py`)**: Supports `NORMAL`, `NOISE` (NumPy Gaussian), `DRIFT`, `MISSING`, `OUT_OF_RANGE`, `STUCK`, and `INTERMITTENT` modes per channel and tick window.
-- **Modular Embedded C11 Application (`embedded/`)**:
-  - `sensor_interface.c`: Range checks, disconnection detection, stuck-sensor monitoring, EMA smoothing.
-  - `state_manager.c`: 6-state operating FSM with hysteresis and sensor-dropout safe hold.
-  - `fault_manager.c`: 8 configurable faults (`FLT_001`–`FLT_008`) with detection debounce, severity escalation, recovery hysteresis, and explicit clearing.
-  - `engine_monitor.c`: Deterministic tick orchestration and health classification (`HEALTHY`, `DEGRADED`, `WARNING`, `CRITICAL`).
-  - `sil_protocol.c` & `main.c`: Zero-dependency NDJSON protocol adapter and CLI (`--config`, `--version`).
-- **Real Subprocess SIL Execution (`sil/`)**: Compiles the C binary via GCC/Make/CMake and executes it as an isolated subprocess (`subprocess.Popen`) with per-tick assertions and raw TX/RX logging.
-- **Automated Testing & Reporting (`tests/`, `reports/`)**: Unit, integration, SIL scenario, boundary-value, negative, sensor-failure, state-transition, and regression tests generating `reports/test_report.html` and `reports/sil_summary.json`.
-- **Interactive Streamlit Dashboard (`dashboard/app.py`)**: Run scenarios, inject ad-hoc sensor faults, inspect tick-by-tick telemetry and active faults, and view `pytest` summaries.
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![C](https://img.shields.io/badge/Embedded-C11-A8B9CC?logo=c&logoColor=white)
+![Dashboard](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+
+</div>
 
 ---
 
-## Architecture Overview
+## 🚦 What is this?
 
-See [docs/architecture.md](docs/architecture.md) for the full Mermaid system diagram, module breakdown, and **SIL vs. physical HIL testing** comparison.
+This project puts embedded engine-monitoring software through realistic software simulations. A Python plant model produces engine signals. A sensor layer can distort or drop them. The data then travels as newline-delimited JSON (NDJSON) to a **compiled C11 ECU executable** and back, where the result is checked and logged.
 
----
+Explore the system in a Streamlit cockpit dashboard, run test scenarios from the command line, or use the framework as a starting point for embedded SIL experiments.
 
-## Project Structure
+> **Hardware-free by design:** the ECU executable runs on your computer. This project does not connect to, control, or validate a real engine or vehicle.
 
-```text
-embedded-sil-framework/
-├── embedded/
-│   ├── include/          # C headers (engine_types, sensor_interface, state_manager, fault_manager, engine_monitor, sil_protocol)
-│   └── src/              # Modular C11 implementation + thin main.c
-├── simulator/            # Diesel engine plant model, sensor simulator, scenario profiles
-├── sil/                  # GCC compiler wrapper, subprocess SIL runner, output validator
-├── tests/
-│   ├── unit/             # Python unit tests + C/C++ GoogleTest-compatible module tests
-│   ├── integration/      # End-to-end simulator-to-C pipeline tests
-│   └── sil/              # Fault scenarios, boundary-value, negative, state & regression SIL tests
-├── dashboard/            # Streamlit monitoring & interactive SIL runner UI
-├── config/               # thresholds.json & scenarios.json
-├── reports/              # Generated HTML & JSON test reports
-├── logs/                 # Raw SIL TX/RX NDJSON logs & pytest run logs
-├── docs/                 # architecture.md & interview_qa.md
-├── .github/workflows/    # GitHub Actions CI pipeline
-├── CMakeLists.txt
-├── Makefile
-├── pytest.ini
-└── requirements.txt
+## ✨ Highlights
+
+| | Capability | What you can explore |
+|---|---|---|
+| 🏭 | **Diesel plant model** | RPM, coolant temperature, oil pressure, battery voltage, and load across six operating states. |
+| 🧪 | **Sensor fault injection** | Normal signals, noise, drift, missing data, out-of-range values, stuck signals, and intermittent faults. |
+| ⚙️ | **C11 ECU logic** | Sensor validation, operating-state transitions, fault detection and recovery, and engine health classification. |
+| 🔁 | **Real SIL execution** | Python streams NDJSON to a compiled ECU process over standard input/output pipes. |
+| 📊 | **Cockpit dashboard** | Inspect gauges, telemetry, state, sensor status, faults, and test results in Streamlit. |
+| 📋 | **Repeatable scenarios** | Run nominal operation and configured engine and sensor fault profiles from JSON. |
+
+## 🧭 How the pieces connect
+
+```mermaid
+flowchart LR
+    C["JSON config<br/>thresholds + scenarios"] --> P["Python plant<br/>engine + sensors"]
+    P -->|"NDJSON input"| R["SIL runner"]
+    R <-->|"stdin / stdout"| E["Compiled C11 ECU"]
+    E -->|"NDJSON output"| V["Validator + logs"]
+    V --> T["pytest suite"]
+    V --> D["Streamlit cockpit"]
 ```
 
----
+## 🚀 Quick start
 
-## Quick Start
+### Requirements
 
-### 1. Set Up Python Environment
+- Python 3.12 or newer
+- GCC and G++ (or another compatible C/C++ toolchain)
+- Make
+
+### Install and run
+
 ```bash
+git clone <repository-url>
+cd embedded-sil-framework
+
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate       # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+
+make                            # Build the C ECU
+streamlit run dashboard/app.py  # Launch the cockpit
 ```
 
-### 2. Compile Embedded C Binary & Run C/C++ Unit Tests
-Using `make` (works anywhere with `gcc` and `g++`):
+Open the local URL printed by Streamlit (usually `http://localhost:8501`). The dashboard uses the project's dark cockpit theme from `.streamlit/config.toml`.
+
+## 🧰 Run checks
+
+Build the ECU and run the C/C++ module checks:
+
 ```bash
 make test
 ```
-Or using `cmake` (runs GoogleTest automatically when `GTest` is installed):
-```bash
-cmake -S . -B cmake-build
-cmake --build cmake-build
-ctest --test-dir cmake-build --output-on-failure
-```
 
-### 3. Run Full Automated Pytest SIL Suite & Generate Reports
+Run the Python and SIL suite:
+
 ```bash
 pytest --html=reports/test_report.html --self-contained-html -v
 ```
-Generated outputs:
-- `reports/test_report.html` — Self-contained HTML test report
-- `reports/sil_summary.json` — Structured PASS/FAIL summary & scenario breakdown
-- `logs/pytest_run.log` and `logs/sil_<scenario>_<timestamp>.log` — Execution logs
 
-### 4. Launch Streamlit Dashboard
-```bash
-streamlit run dashboard/app.py
+The test run can write an HTML report, a JSON summary, and execution logs under `reports/` and `logs/`. Those generated files are local outputs and are ignored by Git.
+
+## 🧩 What gets simulated
+
+### Operating states
+
+`OFF` → `STARTING` → `IDLE` → `NORMAL_LOAD` → `HIGH_LOAD` → `SHUTDOWN`
+
+The plant models signal slew, thermal response, oil-pressure lag, governor droop, and battery sag during cranking. Sensor channels can be healthy or faulted independently.
+
+### Fault scenarios
+
+The profiles in [`config/scenarios.json`](config/scenarios.json) cover normal operation, overheating, low oil pressure, low battery voltage, overspeed, abnormal load, sensor disconnection, invalid sensor data, and a stuck sensor. Thresholds and recovery behavior are configurable in [`config/thresholds.json`](config/thresholds.json).
+
+| Fault | Diagnostic behavior |
+|---|---|
+| `FLT_001` | Coolant over-temperature |
+| `FLT_002` | Low oil pressure |
+| `FLT_003` | Low battery voltage |
+| `FLT_004` | Engine overspeed |
+| `FLT_005` | Sensor disconnection |
+| `FLT_006` | Invalid sensor data |
+| `FLT_007` | Stuck sensor |
+| `FLT_008` | Abnormal engine load |
+
+Fault detection includes debounce and severity handling; recovery uses configured thresholds and hysteresis where applicable.
+
+## 🗂️ Project map
+
+```text
+embedded-sil-framework/
+├── .github/workflows/  # CI build and test workflow
+├── .streamlit/         # Shared dashboard theme
+├── config/             # Thresholds and scenario profiles
+├── dashboard/          # Streamlit app and cockpit components
+├── docs/               # Architecture and interview notes
+├── embedded/           # C11 ECU headers and implementation
+├── sil/                # Compiler, subprocess runner, validator
+├── simulator/          # Engine model, sensors, profile loading
+├── tests/              # Python, integration, SIL, and C++ tests
+├── logs/               # Generated runtime logs (ignored)
+└── reports/            # Generated test reports (ignored)
 ```
 
----
+## 🧱 Technology
 
-## Fault Catalog (`config/thresholds.json`)
+**Python · C11 · Streamlit · pytest · Make · CMake · NDJSON**
 
-| Fault ID | Description | Detection Condition | Severity | Recovery Condition |
-| :--- | :--- | :--- | :--- | :--- |
-| `FLT_001` | Coolant Overheating | `>= 100.0 °C` (Warn) / `>= 108.0 °C` (Crit) | `WARNING` / `CRITICAL` | `<= 92.0 °C` |
-| `FLT_002` | Low Oil Pressure | `rpm >= 600`: `<= 200.0 kPa` / `<= 120.0 kPa` | `WARNING` / `CRITICAL` | `>= 240.0 kPa` or `OFF` |
-| `FLT_003` | Low Battery Voltage | `<= 22.0 V` (non-crank) / `<= 19.0 V` | `WARNING` / `CRITICAL` | `>= 24.5 V` |
-| `FLT_004` | Engine Overspeed | `> 1650.0 RPM` / `>= 1725.0 RPM` | `WARNING` / `CRITICAL` | `<= 1550.0 RPM` |
-| `FLT_005` | Sensor Disconnection | Missing channel for `>= 2` ticks | `CRITICAL` | All channels present |
-| `FLT_006` | Invalid Sensor Data | Outside physical bounds or `NaN`/`Inf` | `WARNING` | All channels in bounds |
-| `FLT_007` | Stuck Sensor | Unchanged while running for `>= 8` ticks | `WARNING` | Normal signal variation |
-| `FLT_008` | Abnormal Engine Load | `> 100%` overload or `> 25%` in non-load state | `WARNING` / `CRITICAL` | `<= 95%` & state-consistent |
+## 📚 More information
+
+- [Architecture and SIL/HIL comparison](docs/architecture.md)
+- [Embedded and SIL interview Q&A](docs/interview_qa.md)
+- [CI workflow](.github/workflows/ci.yml)
 
 ---
 
-## Additional Documentation
+<div align="center">
 
-- [System Architecture & SIL vs. HIL](docs/architecture.md)
-- [Embedded & SIL Interview Q&A](docs/interview_qa.md)
+**Built by Mohammad Hashim**
+
+</div>
