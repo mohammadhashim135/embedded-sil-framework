@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+build/
+*.o
+*.a
+*.out
+diesel_ecu
+test_c_units
+logs/*.log
+reports/*.html
+reports/*.json
+!reports/.gitkeep
+!logs/.gitkeep
+.pytest_cache/
+.DS_Store

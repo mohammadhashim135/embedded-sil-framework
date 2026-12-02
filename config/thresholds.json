@@ -1,0 +1,40 @@
+{
+  "engine": {
+    "nominal_rpm": 1500.0,
+    "idle_rpm": 750.0,
+    "crank_rpm": 320.0,
+    "ambient_temp_c": 25.0,
+    "nominal_battery_v": 25.2,
+    "charging_battery_v": 27.6
+  },
+  "thresholds": {
+    "coolant_temp_warn_c": 100.0,
+    "coolant_temp_crit_c": 108.0,
+    "coolant_temp_recover_c": 92.0,
+    "oil_pressure_warn_kpa": 200.0,
+    "oil_pressure_crit_kpa": 120.0,
+    "oil_pressure_recover_kpa": 240.0,
+    "oil_pressure_min_rpm": 600.0,
+    "battery_voltage_warn_v": 22.0,
+    "battery_voltage_crit_v": 19.0,
+    "battery_voltage_recover_v": 24.5,
+    "overspeed_warn_rpm": 1650.0,
+    "overspeed_crit_rpm": 1725.0,
+    "overspeed_recover_rpm": 1550.0,
+    "abnormal_load_overload_pct": 100.0,
+    "abnormal_load_idle_max_pct": 25.0,
+    "abnormal_load_recover_pct": 95.0,
+    "debounce_detect_ticks": 3,
+    "debounce_recover_ticks": 3,
+    "disconnect_ticks": 2,
+    "stuck_ticks": 8,
+    "stuck_epsilon": 0.0001
+  },
+  "sensor_bounds": {
+    "rpm": {"min": 0.0, "max": 4000.0},
+    "coolant_temp": {"min": -40.0, "max": 200.0},
+    "oil_pressure": {"min": 0.0, "max": 1000.0},
+    "battery_voltage": {"min": 0.0, "max": 40.0},
+    "load_pct": {"min": 0.0, "max": 150.0}
+  }
+}

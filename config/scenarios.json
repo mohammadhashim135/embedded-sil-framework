@@ -1,0 +1,219 @@
+{
+  "scenarios": {
+    "nominal_lifecycle": {
+      "description": "Full nominal diesel generator lifecycle across all six operating states without faults.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "OFF", "target_load_pct": 0.0},
+        {"duration_s": 3.0, "state": "STARTING", "target_load_pct": 0.0},
+        {"duration_s": 5.0, "state": "IDLE", "target_load_pct": 0.0},
+        {"duration_s": 10.0, "state": "NORMAL_LOAD", "target_load_pct": 55.0},
+        {"duration_s": 10.0, "state": "HIGH_LOAD", "target_load_pct": 88.0},
+        {"duration_s": 5.0, "state": "IDLE", "target_load_pct": 0.0},
+        {"duration_s": 8.0, "state": "SHUTDOWN", "target_load_pct": 0.0},
+        {"duration_s": 3.0, "state": "OFF", "target_load_pct": 0.0}
+      ],
+      "sensor_faults": [],
+      "expected": {
+        "expect_faults": [],
+        "forbid_faults": ["FLT_001", "FLT_002", "FLT_003", "FLT_004", "FLT_005", "FLT_006", "FLT_007", "FLT_008"],
+        "expected_states_visited": ["OFF", "STARTING", "IDLE", "NORMAL_LOAD", "HIGH_LOAD", "SHUTDOWN"],
+        "final_health": "HEALTHY"
+      }
+    },
+    "coolant_overheat": {
+      "description": "Cooling system degradation during high load causing coolant overheat and recovery.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 8.0, "state": "NORMAL_LOAD", "target_load_pct": 60.0},
+        {
+          "duration_s": 18.0,
+          "state": "HIGH_LOAD",
+          "target_load_pct": 92.0,
+          "disturbances": {"cooling_efficiency": 0.62}
+        },
+        {
+          "duration_s": 40.0,
+          "state": "IDLE",
+          "target_load_pct": 0.0,
+          "disturbances": {"cooling_efficiency": 1.0}
+        }
+      ],
+      "sensor_faults": [],
+      "expected": {
+        "expect_faults": ["FLT_001"],
+        "expect_recovered": ["FLT_001"]
+      }
+    },
+    "low_oil_pressure": {
+      "description": "Oil pump degradation while running at rated speed triggering low oil pressure fault.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 6.0, "state": "NORMAL_LOAD", "target_load_pct": 55.0},
+        {
+          "duration_s": 8.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 55.0,
+          "disturbances": {"oil_pump_efficiency": 0.25}
+        },
+        {
+          "duration_s": 8.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 55.0,
+          "disturbances": {"oil_pump_efficiency": 1.0}
+        }
+      ],
+      "sensor_faults": [],
+      "expected": {
+        "expect_faults": ["FLT_002"],
+        "expect_recovered": ["FLT_002"]
+      }
+    },
+    "low_battery_voltage": {
+      "description": "Alternator failure and excessive bus drain during normal load triggering low battery fault.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 5.0, "state": "NORMAL_LOAD", "target_load_pct": 50.0},
+        {
+          "duration_s": 8.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 50.0,
+          "disturbances": {"alternator_healthy": false, "battery_drain_v": 5.2}
+        },
+        {
+          "duration_s": 8.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 50.0,
+          "disturbances": {"alternator_healthy": true, "battery_drain_v": 0.0}
+        }
+      ],
+      "sensor_faults": [],
+      "expected": {
+        "expect_faults": ["FLT_003"],
+        "expect_recovered": ["FLT_003"]
+      }
+    },
+    "engine_overspeed": {
+      "description": "Governor runaway pushing engine speed above overspeed warning and critical thresholds.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 6.0, "state": "NORMAL_LOAD", "target_load_pct": 55.0},
+        {
+          "duration_s": 6.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 55.0,
+          "disturbances": {"overspeed_offset_rpm": 280.0}
+        },
+        {
+          "duration_s": 6.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 55.0,
+          "disturbances": {"overspeed_offset_rpm": 0.0}
+        }
+      ],
+      "sensor_faults": [],
+      "expected": {
+        "expect_faults": ["FLT_004"],
+        "expect_recovered": ["FLT_004"]
+      }
+    },
+    "abnormal_engine_load": {
+      "description": "Generator overload exceeding 100% rated load capacity.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 5.0, "state": "NORMAL_LOAD", "target_load_pct": 60.0},
+        {
+          "duration_s": 8.0,
+          "state": "HIGH_LOAD",
+          "target_load_pct": 112.0,
+          "disturbances": {"load_override_pct": 112.0}
+        },
+        {
+          "duration_s": 8.0,
+          "state": "NORMAL_LOAD",
+          "target_load_pct": 55.0
+        }
+      ],
+      "sensor_faults": [],
+      "expected": {
+        "expect_faults": ["FLT_008"],
+        "expect_recovered": ["FLT_008"]
+      }
+    },
+    "sensor_disconnection": {
+      "description": "Coolant temperature sensor drops out (missing readings) mid-run and later reconnects.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 14.0, "state": "NORMAL_LOAD", "target_load_pct": 55.0}
+      ],
+      "sensor_faults": [
+        {
+          "channel": "coolant_temp",
+          "mode": "MISSING",
+          "start_tick": 15,
+          "end_tick": 24
+        }
+      ],
+      "expected": {
+        "expect_faults": ["FLT_005"],
+        "expect_recovered": ["FLT_005"]
+      }
+    },
+    "sensor_invalid_data": {
+      "description": "Oil pressure sensor emits out-of-range ADC rail values mid-run then recovers.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 14.0, "state": "NORMAL_LOAD", "target_load_pct": 55.0}
+      ],
+      "sensor_faults": [
+        {
+          "channel": "oil_pressure",
+          "mode": "OUT_OF_RANGE",
+          "start_tick": 15,
+          "end_tick": 23,
+          "params": {"value": 1850.0}
+        }
+      ],
+      "expected": {
+        "expect_faults": ["FLT_006"],
+        "expect_recovered": ["FLT_006"]
+      }
+    },
+    "sensor_stuck": {
+      "description": "Coolant temperature sensor freezes at constant value during active heating.",
+      "dt_s": 0.5,
+      "segments": [
+        {"duration_s": 2.0, "state": "STARTING"},
+        {"duration_s": 3.0, "state": "IDLE"},
+        {"duration_s": 16.0, "state": "NORMAL_LOAD", "target_load_pct": 65.0}
+      ],
+      "sensor_faults": [
+        {
+          "channel": "coolant_temp",
+          "mode": "STUCK",
+          "start_tick": 12,
+          "end_tick": 30,
+          "params": {"value": 48.0}
+        }
+      ],
+      "expected": {
+        "expect_faults": ["FLT_007"],
+        "expect_recovered": ["FLT_007"]
+      }
+    }
+  }
+}
