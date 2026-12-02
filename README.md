@@ -1,27 +1,27 @@
-<div align="center">
-
 # 🚘 Diesel Engine SIL Framework
 
-### A virtual powertrain. A real C ECU. No hardware required.
+### A virtual powertrain. A real C ECU. End-to-end SIL verification.
 
 Simulate a diesel generator, inject sensor faults, and verify embedded monitoring logic in a compiled C11 ECU through a Python-driven Software-in-the-Loop (SIL) pipeline.
-
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![C](https://img.shields.io/badge/Embedded-C11-A8B9CC?logo=c&logoColor=white)
-![Dashboard](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
-
-</div>
 
 ---
 
 ## 🚦 What is this?
 
-This project puts embedded engine-monitoring software through realistic software simulations. A Python plant model produces engine signals. A sensor layer can distort or drop them. The data then travels as newline-delimited JSON (NDJSON) to a **compiled C11 ECU executable** and back, where the result is checked and logged.
+This project puts embedded engine-monitoring software through realistic, repeatable software-in-the-loop simulations. A Python plant model produces engine signals. A sensor layer can distort or drop them. The data then travels as newline-delimited JSON (NDJSON) to a **compiled C11 ECU executable** and back, where the result is checked and logged.
 
 Explore the system in a Streamlit cockpit dashboard, run test scenarios from the command line, or use the framework as a starting point for embedded SIL experiments.
 
-> **Hardware-free by design:** the ECU executable runs on your computer. This project does not connect to, control, or validate a real engine or vehicle.
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| **Python 3.12+** | Engine and sensor simulation, SIL orchestration, and result validation |
+| **C11** | Embedded ECU monitoring application |
+| **Streamlit** | Interactive engine cockpit dashboard |
+| **pytest** | Python, integration, and SIL test suite |
+| **Make / CMake** | Build the ECU and run C/C++ checks |
+| **NDJSON** | Telemetry exchange between the simulator and ECU process |
 
 ## ✨ Highlights
 
@@ -57,7 +57,7 @@ flowchart LR
 ### Install and run
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/mohammadhashim135/embedded-sil-framework.git
 cd embedded-sil-framework
 
 python3 -m venv .venv
@@ -128,10 +128,6 @@ embedded-sil-framework/
 └── reports/            # Generated test reports (ignored)
 ```
 
-## 🧱 Technology
-
-**Python · C11 · Streamlit · pytest · Make · CMake · NDJSON**
-
 ## 📚 More information
 
 - [Architecture and SIL/HIL comparison](docs/architecture.md)
@@ -140,8 +136,4 @@ embedded-sil-framework/
 
 ---
 
-<div align="center">
-
-**Built by Mohammad Hashim**
-
-</div>
+Developed by [Mohammad Hashim](https://github.com/mohammadhashim135).
